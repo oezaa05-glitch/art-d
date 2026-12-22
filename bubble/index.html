@@ -1,0 +1,390 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>방울방울 — 손으로 부는 비눗방울</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jua&display=swap" rel="stylesheet">
+<style>
+:root{--cream:#fff8f0;--pink:#ffb3c7;--pinkd:#f0849f;--mint:#aee8d4;--lav:#cbbcff;--butter:#ffe6a0;--sky:#bfe3ff;--ink:#5b4a63}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:#fdeef3;color:var(--ink);font-family:"Jua",system-ui,sans-serif;touch-action:none;-webkit-user-select:none;user-select:none}
+#cv,#gl,#fx{position:fixed;inset:0;width:100vw;height:100vh;display:block}
+#gl,#fx{pointer-events:none}
+#gl{mix-blend-mode:screen}
+video{display:none}
+[hidden]{display:none!important}
+#start{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding:24px max(16px,env(safe-area-inset-right)) 24px max(16px,env(safe-area-inset-left))}
+.card{background:rgba(255,248,240,.9);border-radius:36px;padding:34px 30px 26px;max-width:420px;width:100%;text-align:center;box-shadow:0 18px 50px rgba(240,132,159,.25),inset 0 0 0 3px #fff}
+.title{display:flex;justify-content:center;gap:6px;margin:0 0 6px}
+.title span{display:grid;place-items:center;width:76px;height:76px;border-radius:50%;font-size:44px;color:#fff;text-shadow:0 2px 0 rgba(91,74,99,.25);
+  background:radial-gradient(circle at 32% 28%,rgba(255,255,255,.95) 0 9%,transparent 10%),radial-gradient(circle at 50% 50%,rgba(255,255,255,.1) 55%,rgba(255,255,255,.65) 72%,rgba(255,255,255,.2) 75%),conic-gradient(from 40deg,#ffb3c7,#ffe6a0,#aee8d4,#bfe3ff,#cbbcff,#ffb3c7);animation:bob 2.4s ease-in-out infinite}
+.title span:nth-child(2){animation-delay:-.6s}.title span:nth-child(3){animation-delay:-1.2s}.title span:nth-child(4){animation-delay:-1.8s}
+@keyframes bob{50%{transform:translateY(-8px) scale(1.04,.97)}}
+.sub{font-size:16px;color:#b08aa0;margin:4px 0 20px}
+.gest{display:grid;grid-template-columns:44px 1fr;gap:8px 10px;text-align:left;font-size:17px;margin:0 auto 22px;width:max-content;max-width:100%}
+.gest i{font-style:normal;font-size:26px;text-align:center}
+.go{font:24px "Jua",sans-serif;color:#fff;background:var(--pinkd);border:0;border-radius:999px;padding:14px 46px;cursor:pointer;box-shadow:0 6px 0 #d46a86;transition:transform .1s}
+.go:active{transform:translateY(4px);box-shadow:0 2px 0 #d46a86}
+.lnk{display:block;margin:16px auto 0;background:none;border:0;font:15px "Jua",sans-serif;color:#b08aa0;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.priv{font-size:13px;color:#b9a3b0;line-height:1.5;margin:14px 0 0}
+#bar{position:fixed;left:0;right:0;bottom:calc(14px + env(safe-area-inset-bottom));display:flex;flex-wrap:wrap;justify-content:center;gap:8px;padding:0 max(12px,env(safe-area-inset-right)) 0 max(12px,env(safe-area-inset-left));pointer-events:none}
+#bar button{pointer-events:auto;font:17px "Jua",sans-serif;color:var(--ink);background:rgba(255,248,240,.88);border:0;border-radius:999px;padding:9px 16px;cursor:pointer;box-shadow:0 4px 0 rgba(240,132,159,.35);white-space:nowrap}
+#bar button:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(240,132,159,.35)}
+.tx{pointer-events:auto;display:flex;align-items:center;background:rgba(255,248,240,.88);border-radius:999px;padding:3px 3px 3px 14px;box-shadow:0 4px 0 rgba(240,132,159,.35)}
+.tx input{font:17px "Jua",sans-serif;color:var(--ink);border:0;background:transparent;width:6.5em;outline:none}
+.tx button{box-shadow:none!important;background:var(--pink)!important;color:#fff!important;padding:6px 12px!important}
+#hint{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(66px + env(safe-area-inset-bottom));font-size:15px;color:var(--ink);background:rgba(255,248,240,.7);border-radius:999px;padding:6px 14px;pointer-events:none;white-space:nowrap;max-width:94vw;overflow:hidden;text-overflow:ellipsis}
+#toast{position:fixed;top:calc(16px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);background:#fff;color:var(--ink);font-size:16px;padding:9px 18px;border-radius:999px;box-shadow:0 6px 20px rgba(240,132,159,.3);opacity:0;transition:opacity .3s;pointer-events:none;max-width:90vw;text-align:center}
+#toast.show{opacity:1}
+#count{position:fixed;inset:0;display:grid;place-items:center;font-size:min(40vw,260px);color:#fff;text-shadow:0 8px 0 var(--pinkd),0 0 40px rgba(240,132,159,.6);pointer-events:none}
+#flash{position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none;transition:opacity .5s}
+@media (max-width:560px){#bar button{font-size:15px;padding:8px 12px}#hint{font-size:13px;bottom:calc(60px + env(safe-area-inset-bottom))}}
+</style>
+</head>
+<body>
+<canvas id="cv"></canvas>
+<canvas id="gl"></canvas>
+<canvas id="fx"></canvas>
+<video id="vid" playsinline muted></video>
+<div id="hint"></div>
+<div id="bar">
+  <button id="bShape">모양: 랜덤</button>
+  <label class="tx"><input id="txt" maxlength="8" placeholder="글자 방울"><button id="bTxt">퐁</button></label>
+  <button id="bBlow">후~ 불기</button>
+  <button id="bPop">다 터뜨리기</button>
+  <button id="bShot">사진 찰칵</button>
+</div>
+<div id="toast"></div>
+<div id="count" hidden></div>
+<div id="flash"></div>
+<div id="start">
+  <div class="card">
+    <div class="title"><span>방</span><span>울</span><span>방</span><span>울</span></div>
+    <p class="sub">손으로 부는 비눗방울 놀이터</p>
+    <div class="gest">
+      <i>👌</i><span>OK 고리를 휘두르면 방울이 퐁퐁<br><small style="color:#b08aa0">가만히 들고 있다가 휙! 하면 큰 방울</small></span>
+      <i>☝️</i><span>검지로 톡 터뜨리기</span>
+      <i>🖐</i><span>손바닥으로 받아서 통통</span>
+      <i>✌️</i><span>브이 하면 3·2·1 사진 찰칵</span>
+    </div>
+    <button class="go" id="go">시작하기</button>
+    <button class="lnk" id="nocam">카메라 없이 마우스로 놀기</button>
+    <p class="priv">카메라는 손 위치를 읽는 데만 쓰여요. 모든 처리는 이 기기 안에서 하고, 영상은 어디에도 올리거나 저장하지 않아요.</p>
+  </div>
+</div>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
+const $=id=>document.getElementById(id);
+const cv=$('cv'),ctx=cv.getContext('2d'),vid=$('vid');
+const Q=new URLSearchParams(location.search),TEST=Q.has('test');
+const SIZE=1.5;let W=0,H=0,DPR=1,MIN=0,camMode=false,running=false;
+const rnd=(a,b)=>a+Math.random()*(b-a),cl=v=>Math.max(0,Math.min(1,v));
+const PASTEL=['#ffb3c7','#ffe6a0','#aee8d4','#bfe3ff','#cbbcff','#ffc8a8'];
+function resize(){DPR=Math.min(2,devicePixelRatio||1);W=cv.width=Math.round(innerWidth*DPR);H=cv.height=Math.round(innerHeight*DPR);MIN=Math.min(W,H);}
+addEventListener('resize',resize);resize();
+
+// ---------- inflated glassy sprites (heart, bear, bunny, bow ... and text) ----------
+function dist(inside,w,h){const D=new Float32Array(w*h),BIG=1e6;for(let i=0;i<w*h;i++)D[i]=inside[i]?BIG:0;
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++){const i=y*w+x;if(!D[i])continue;let v=D[i];if(x>0)v=Math.min(v,D[i-1]+1);if(y>0){v=Math.min(v,D[i-w]+1);if(x>0)v=Math.min(v,D[i-w-1]+1.414);if(x<w-1)v=Math.min(v,D[i-w+1]+1.414);}if(!x||!y||x===w-1||y===h-1)v=Math.min(v,1);D[i]=v;}
+  for(let y=h-1;y>=0;y--)for(let x=w-1;x>=0;x--){const i=y*w+x;if(!D[i])continue;let v=D[i];if(x<w-1)v=Math.min(v,D[i+1]+1);if(y<h-1){v=Math.min(v,D[i+w]+1);if(x<w-1)v=Math.min(v,D[i+w+1]+1.414);if(x>0)v=Math.min(v,D[i+w-1]+1.414);}D[i]=v;}return D;}
+function blurA(a,w,h,n){for(let k=0;k<n;k++){const o=new Float32Array(a.length);for(let y=1;y<h-1;y++)for(let x=1;x<w-1;x++){const i=y*w+x;o[i]=(a[i]*4+a[i-1]+a[i+1]+a[i-w]+a[i+w])/8;}a=o;}return a;}
+// height field: the 2D silhouette is "inflated" like a balloon
+function field(w,h,body,bump){const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d',{willReadFrequently:true});
+  const get=fn=>{x.clearRect(0,0,w,h);x.save();x.fillStyle=x.strokeStyle='#fff';x.lineJoin=x.lineCap='round';fn(x);x.restore();const d=x.getImageData(0,0,w,h).data,a=new Float32Array(w*h);for(let i=0;i<w*h;i++)a[i]=d[i*4+3]/255;return a;};
+  const A=get(body),D=dist(A.map(v=>v>0.5?1:0),w,h);let mx=0;for(const v of D)mx=Math.max(mx,v);const dep=Math.min(mx,Math.min(w,h)*0.22);
+  let Hf=new Float32Array(w*h);for(let i=0;i<w*h;i++){const t=Math.min(1,D[i]/dep);Hf[i]=Math.sqrt(1-(1-t)*(1-t))*dep;}
+  if(bump){const B=get(bump),DB=dist(B.map(v=>v>0.5?1:0),w,h);let mb=0;for(const v of DB)mb=Math.max(mb,v);for(let i=0;i<w*h;i++){const t=Math.min(1,DB[i]/(mb||1));Hf[i]+=Math.sqrt(1-(1-t)*(1-t))*mb*0.8;}}
+  return{A,H:blurA(Hf,w,h,3),w,h};}
+function geoFrom(F,seg=96){const{A,H,w,h}=F,gx=Math.round(seg*w/h),gy=seg,sc=1/h;
+  const S=(u,v,arr)=>{const x=Math.min(w-1.001,u*(w-1)),y=Math.min(h-1.001,v*(h-1)),i=x|0,j=y|0,fx=x-i,fy=y-j,k=j*w+i;return arr[k]*(1-fx)*(1-fy)+arr[k+1]*fx*(1-fy)+arr[k+w]*(1-fx)*fy+arr[k+w+1]*fx*fy;};
+  const pos=[],uv=[],idx=[],N=(gx+1)*(gy+1);
+  for(const side of[1,-1])for(let j=0;j<=gy;j++)for(let i=0;i<=gx;i++){const u=i/gx,v=j/gy;pos.push((u-0.5)*w*sc,(0.5-v)*h*sc,S(u,v,H)*sc*side*(side>0?1:0.75));uv.push(u,1-v);}
+  for(let j=0;j<gy;j++)for(let i=0;i<gx;i++){const a=j*(gx+1)+i,b=a+1,c=a+gx+1,d=c+1,u=i/gx,v=j/gy,du=1/gx,dv=1/gy;
+    if(Math.max(S(u,v,A),S(u+du,v,A),S(u,v+dv,A),S(u+du,v+dv,A))<0.02)continue;idx.push(a,c,b,b,c,d,N+a,N+b,N+c,N+b,N+d,N+c);}
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setIndex(idx);g.computeVertexNormals();return g;}
+function texOf(w,h,paint){const c=document.createElement('canvas');c.width=w;c.height=h;paint(c.getContext('2d'));return new THREE.CanvasTexture(c);}
+function maskTex(F){return texOf(F.w,F.h,x=>{const id=x.createImageData(F.w,F.h);for(let i=0;i<F.A.length;i++){const v=F.A[i]*255;id.data[i*4]=id.data[i*4+1]=id.data[i*4+2]=v;id.data[i*4+3]=255;}x.putImageData(id,0,0);});}
+function faceTex(F,eyes,blush){const t=texOf(F.w,F.h,x=>{if(blush){x.save();x.fillStyle=x.strokeStyle='rgba(255,150,185,.7)';x.filter='blur(3px)';blush(x);x.restore();}if(eyes){x.save();x.fillStyle=x.strokeStyle='rgba(110,98,118,1)';eyes(x);x.restore();}});t.colorSpace=THREE.SRGBColorSpace;return t;}
+// soap-film material: clear centre, rainbow + milky rim, sharp studio reflections
+function bubbleMat(alphaT,faceT,hue,back){
+  const m=new THREE.MeshPhysicalMaterial({color:0x000000,alphaMap:alphaT,transparent:true,blending:THREE.AdditiveBlending,roughness:0.04,metalness:0,clearcoat:1,clearcoatRoughness:0.03,
+    iridescence:1,iridescenceIOR:1.3,iridescenceThicknessRange:[180+hue,620+hue],specularIntensity:1,envMapIntensity:2.2,side:back?THREE.BackSide:THREE.FrontSide,depthWrite:false,toneMapped:false});
+  m.onBeforeCompile=sh=>{sh.uniforms.eyeMap={value:faceT};sh.uniforms.backF={value:back?1:0};sh.uniforms.hueOff={value:hue/360};
+    sh.fragmentShader=sh.fragmentShader.replace('void main() {','uniform sampler2D eyeMap;uniform float backF;uniform float hueOff;\nvoid main() {')
+    .replace('#include <opaque_fragment>',`
+      float edge=1.0-abs(normal.z);
+      float rim=smoothstep(0.15,0.95,edge);
+      vec3 col=outgoingLight;
+      vec3 spec=max(col-vec3(0.7),vec3(0.0))*3.0;            // only the sharp window glints
+      float ang=atan(normal.y,normal.x)*0.159;
+      // saturated thin-film rainbow (clamped cosine palette, pushed past grey)
+      vec3 irid=clamp(0.5+0.85*cos(6.2832*(vec3(0.0,0.33,0.67)+edge*2.2+ang*1.3+hueOff)),0.0,1.0);
+      // swirling film bands inside the body, like oil-on-water soap
+      float sw=sin(normal.x*7.0+normal.y*5.0+hueOff*9.0+sin(normal.y*9.0+hueOff*4.0)*1.5);
+      vec3 swc=clamp(0.5+0.85*cos(6.2832*(vec3(0.0,0.33,0.67)+sw*0.35+ang+hueOff*1.7)),0.0,1.0);
+      vec3 film=irid*pow(rim,2.2)*0.8+swc*smoothstep(0.35,1.0,sw)*0.07;
+      vec3 c=(film+spec)*(backF>0.5?0.35:1.0)*diffuseColor.a;
+      gl_FragColor=vec4(c,1.0);`);};
+  return m;}
+function makeKind(F,eyes,blush,hue){const geo=geoFrom(F),aT=maskTex(F),fT=faceTex(F,eyes,blush);return{geo,back:bubbleMat(aT,fT,hue,true),front:bubbleMat(aT,fT,hue,false),aT,fT,hue,face:(eyes||blush)?fT.image:null,asp:F.w/F.h};}
+function makeGroup(K){const g=new THREE.Group();g.add(new THREE.Mesh(K.geo,K.back));g.add(new THREE.Mesh(K.geo,K.front));return g;}
+// three.js scene, pixel-space orthographic camera (y down → world -y)
+const glc=$('gl'),R3=new THREE.WebGLRenderer({canvas:glc,alpha:false,antialias:true,preserveDrawingBuffer:true});R3.setClearColor(0x000000,1);
+const fxc=$('fx'),fctx=fxc.getContext('2d');
+R3.setPixelRatio(1);const scene=new THREE.Scene(),cam3=new THREE.OrthographicCamera(0,1,0,-1,-5000,5000);cam3.position.z=3000;
+scene.environment=new THREE.PMREMGenerator(R3).fromScene(new RoomEnvironment(),0.03).texture;
+const key=new THREE.DirectionalLight(0xffffff,1.4);key.position.set(-1,1.4,1.5);scene.add(key);
+function glSize(){R3.setSize(W,H,false);fxc.width=W;fxc.height=H;cam3.right=W;cam3.bottom=-H;cam3.updateProjectionMatrix();}
+addEventListener('resize',glSize);glSize();
+const U=(x,S)=>{x.translate(x.canvas.width/2,x.canvas.height/2);x.scale(S,S);};
+const SHAPES={
+  circle:{body:x=>{x.beginPath();x.arc(0,0,0.95,0,6.283);x.fill();}},
+  heart:{body:x=>{x.beginPath();x.moveTo(0,0.85);x.bezierCurveTo(-1.35,0,-0.85,-1.2,0,-0.42);x.bezierCurveTo(0.85,-1.2,1.35,0,0,0.85);x.fill();x.lineWidth=0.12;x.stroke();}},
+  star:{body:x=>{x.beginPath();for(let k=0;k<10;k++){const a=-Math.PI/2+k*Math.PI/5,r=k%2?0.45:0.86;x.lineTo(Math.cos(a)*r,Math.sin(a)*r+0.06);}x.closePath();x.fill();x.lineWidth=0.2;x.stroke();}},
+  bear:{body:x=>{x.beginPath();x.arc(-0.58,-0.55,0.32,0,6.283);x.arc(0.58,-0.55,0.32,0,6.283);x.fill();x.beginPath();x.ellipse(0,0.08,0.8,0.72,0,0,6.283);x.fill();},
+    bump:x=>{x.beginPath();x.ellipse(0,0.3,0.3,0.22,0,0,6.283);x.fill();},
+    eyes:x=>{x.beginPath();x.arc(-0.3,-0.02,0.075,0,6.283);x.arc(0.3,-0.02,0.075,0,6.283);x.fill();x.beginPath();x.ellipse(0,0.22,0.09,0.06,0,0,6.283);x.fill();}},
+  bunny:{body:x=>{x.beginPath();x.ellipse(-0.33,-0.55,0.17,0.42,-0.18,0,6.283);x.fill();x.beginPath();x.ellipse(0.33,-0.55,0.17,0.42,0.18,0,6.283);x.fill();x.beginPath();x.ellipse(0,0.25,0.75,0.6,0,0,6.283);x.fill();},
+    eyes:x=>{x.beginPath();x.arc(-0.28,0.18,0.065,0,6.283);x.arc(0.28,0.18,0.065,0,6.283);x.fill();},
+    blush:x=>{x.beginPath();x.ellipse(-0.45,0.36,0.13,0.08,0,0,6.283);x.ellipse(0.45,0.36,0.13,0.08,0,0,6.283);x.fill();}},
+  bow:{body:x=>{x.lineWidth=0.18;for(const sg of[-1,1]){x.beginPath();x.moveTo(0,-0.05);x.bezierCurveTo(sg*0.5,-0.75,sg*1.05,-0.55,sg*0.85,-0.05);x.bezierCurveTo(sg*0.75,0.25,sg*0.35,0.15,0,-0.05);x.fill();x.stroke();
+      x.beginPath();x.moveTo(sg*0.05,0.05);x.quadraticCurveTo(sg*0.35,0.45,sg*0.55,0.8);x.lineWidth=0.2;x.stroke();}x.beginPath();x.ellipse(0,-0.03,0.2,0.2,0,0,6.283);x.fill();},
+    bump:x=>{x.beginPath();x.ellipse(0,-0.03,0.13,0.13,0,0,6.283);x.fill();}},
+  butterfly:{body:x=>{for(const sg of[-1,1]){x.beginPath();x.ellipse(sg*0.45,-0.3,0.42,0.48,sg*0.5,0,6.283);x.fill();x.beginPath();x.ellipse(sg*0.36,0.38,0.28,0.32,-sg*0.4,0,6.283);x.fill();}
+      x.beginPath();x.ellipse(0,0.02,0.12,0.5,0,0,6.283);x.fill();x.lineWidth=0.07;x.beginPath();x.moveTo(-0.04,-0.5);x.quadraticCurveTo(-0.15,-0.8,-0.28,-0.85);x.moveTo(0.04,-0.5);x.quadraticCurveTo(0.15,-0.8,0.28,-0.85);x.stroke();}},
+  note:{body:x=>{x.beginPath();x.ellipse(-0.25,0.55,0.34,0.25,-0.4,0,6.283);x.fill();x.lineWidth=0.16;x.beginPath();x.moveTo(0.04,0.5);x.lineTo(0.04,-0.8);x.quadraticCurveTo(0.5,-0.55,0.55,-0.1);x.stroke();}},
+  cloud:{body:x=>{x.beginPath();[[-0.5,0.2,0.38],[0,-0.1,0.5],[0.5,0.15,0.4],[0.2,0.35,0.35],[-0.2,0.35,0.35]].forEach(([a,b,r])=>{x.moveTo(a+r,b);x.arc(a,b,r,0,6.283);});x.fill();}},
+  cherry:{body:x=>{x.lineWidth=0.07;x.beginPath();x.moveTo(-0.45,0.2);x.quadraticCurveTo(-0.2,-0.5,0.05,-0.8);x.moveTo(0.45,0.2);x.quadraticCurveTo(0.3,-0.4,0.05,-0.8);x.stroke();
+      for(const sg of[-1,1]){x.beginPath();x.arc(sg*0.45,0.45,0.36,0,6.283);x.fill();}}},
+};
+const SHAPE_KO={random:'랜덤',circle:'동그라미',heart:'하트',bear:'곰돌이',bunny:'토끼',bow:'리본',butterfly:'나비',note:'음표',star:'별',cloud:'구름',cherry:'체리'};
+const SPR={};
+function buildSprites(){const S=200;for(const k in SHAPES){const sh=SHAPES[k];const wrap=fn=>fn&&(x=>{U(x,S*0.44);fn(x);});
+  const F=field(S,S,wrap(sh.body),wrap(sh.bump));SPR[k]=[0,1].map(v=>makeKind(F,wrap(sh.eyes),wrap(sh.blush),v*140+rnd(0,40)));SPR[k].unit=0.44;}}
+const textCache={};
+function textSprite(t){if(textCache[t])return textCache[t];const H0=150,fs=110,m=document.createElement('canvas').getContext('2d');m.font=`${fs}px Jua`;const w=Math.min(900,Math.ceil(m.measureText(t).width+fs*0.5));
+  const draw=x=>{x.font=`${fs}px Jua`;x.textAlign='center';x.textBaseline='middle';x.lineWidth=fs*0.16;x.strokeText(t,w/2,H0/2+6);x.fillText(t,w/2,H0/2+6);};
+  const K=makeKind(field(w,H0,draw),null,null,rnd(0,360));K.unit=0.4;textCache[t]=K;return K;}
+let shapeMode='random';
+const SMALL=['circle','circle','circle','heart','star','heart','circle','heart','star'],BIG=['bear','bunny','heart','bow','butterfly','cloud','cherry','star'];
+function pickShape(big){if(shapeMode!=='random')return shapeMode;const a=big?BIG:SMALL;return a[(Math.random()*a.length)|0];}
+
+// ---------- bubbles ----------
+const bubbles=[],bits=[],rings=[];
+const MAXB=90;
+function addBubble(x,y,r,vx=0,vy=0,kind){r*=SIZE;if(bubbles.length>=MAXB)pop(bubbles[0],false);kind=kind||pickShape(r>MIN*0.06);
+  const K=kind.startsWith('text:')?textSprite(kind.slice(5)):SPR[kind][(Math.random()*2)|0],unit=K.unit||SPR[kind].unit||0.44,g=makeGroup(K);scene.add(g);
+  bubbles.push({x,y,r,vx,vy,born:now(),life:rnd(9,17)*(kind.startsWith('text:')?1.6:1),rot:kind==='circle'?rnd(0,6.28):rnd(-.25,.25),vr:kind==='circle'?rnd(-.4,.4):0,ph:rnd(0,6.28),wob:1,kind,g,unit,face:K.face,asp:K.asp,safe:0});}
+const CANDY_COL=[['#ff9ec4','#ffd6e6','#e0679a'],['#ffd36e','#fff0bf','#e6a52e'],['#8fdcc0','#d4f7ea','#4fb393'],['#9cc8ff','#dcecff','#5b93db'],['#c7a8ff','#ece0ff','#8f6ad8'],['#ffb38a','#ffe2d1','#e07c4f']];
+const CANDY={};
+function candyPath(x,k,s){x.beginPath();
+  if(k==='heart'){x.moveTo(0,s*0.78);x.bezierCurveTo(-s*1.15,s*0.05,-s*0.75,-s*0.95,0,-s*0.38);x.bezierCurveTo(s*0.75,-s*0.95,s*1.15,s*0.05,0,s*0.78);}
+  else if(k==='star'){for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,r=i%2?s*0.5:s*0.98,px=Math.cos(a)*r,py=Math.sin(a)*r+s*0.06;i?x.lineTo(px,py):x.moveTo(px,py);}x.closePath();}
+  else x.arc(0,0,s*0.62,0,6.283);}
+function candy(k,ci){const key=k+ci;if(CANDY[key])return CANDY[key];const S=96,c=document.createElement('canvas');c.width=c.height=S;const x=c.getContext('2d'),[m,l,d]=CANDY_COL[ci],s=S*0.4;
+  x.translate(S/2,S/2);x.lineJoin='round';
+  // body: light top-left to deep bottom-right
+  candyPath(x,k,s);const g=x.createLinearGradient(-s,-s,s*0.6,s);g.addColorStop(0,l);g.addColorStop(0.45,m);g.addColorStop(1,d);x.fillStyle=g;x.fill();
+  if(k==='star'){x.lineWidth=s*0.22;x.strokeStyle=g;x.stroke();}
+  // inner rim glow along the bottom (translucent jelly)
+  x.save();candyPath(x,k,s);x.clip();const g2=x.createRadialGradient(-s*0.2,-s*0.35,s*0.2,0,0,s*1.1);g2.addColorStop(0,'rgba(255,255,255,0)');g2.addColorStop(0.75,'rgba(255,255,255,0)');g2.addColorStop(1,'rgba(255,255,255,.55)');x.fillStyle=g2;x.fillRect(-S,-S,2*S,2*S);
+  // glossy highlights
+  x.fillStyle='rgba(255,255,255,.9)';x.beginPath();x.ellipse(-s*0.3,-s*0.3,s*0.24,s*0.12,-0.7,0,6.283);x.fill();
+  x.beginPath();x.arc(-s*0.02,-s*0.5,s*0.06,0,6.283);x.fill();x.restore();
+  return CANDY[key]=c;}
+function pop(b,fx=true){const i=bubbles.indexOf(b);if(i<0)return;bubbles.splice(i,1);scene.remove(b.g);if(!fx)return;
+  const R=b.r,big=R/MIN;rings.push({x:b.x,y:b.y,r:R,t:0,h:rnd(0,360)});
+  // the bubble bursts into a little family of tiny bubbles (real 3D ones)
+  const n=R>MIN*0.05?Math.round(Math.min(9,4+big*30)):0,mix=[...SMALL,...BIG];
+  for(let k=0;k<n;k++){const a=(k/n)*6.283+rnd(-.35,.35),sp=MIN*rnd(.35,.7)*(0.7+big*1.5);
+    const kind=b.kind.startsWith('text:')||Math.random()<0.5?mix[(Math.random()*mix.length)|0]:b.kind;
+    addBubble(b.x+Math.cos(a)*R*0.35,b.y+Math.sin(a)*R*0.35,R/SIZE*rnd(.2,.32),Math.cos(a)*sp,Math.sin(a)*sp-MIN*0.12,kind);
+    const q=bubbles[bubbles.length-1];q.safe=now()+0.4;q.life=(now()-q.born)+rnd(2.5,4.5);}
+  for(let k=0,m=Math.round(8+big*50);k<m;k++){const a=rnd(0,6.283),sp=MIN*rnd(.3,.9)*(0.6+big*2);
+    bits.push({kind:'drop',x:b.x+Math.cos(a)*R*0.9,y:b.y+Math.sin(a)*R*0.9,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,t:0,life:rnd(.3,.55),s:MIN*rnd(.002,.005)});}
+  audio.pop(b.r/MIN);}
+const now=()=>performance.now()/1000;
+function stepBubbles(dt){const g=MIN*0.035,t=now();
+  for(const b of bubbles){const wind=Math.sin(t*0.6+b.ph)*MIN*0.012;b.vx+=wind*dt;b.vy+=g*dt;const drag=Math.pow(0.55,dt);b.vx*=drag;b.vy*=drag;
+    b.x+=b.vx*dt;b.y+=b.vy*dt;b.rot+=b.vr*dt;b.wob=Math.max(0.12,b.wob-dt*0.8);
+    if(b.x<b.r){b.x=b.r;b.vx=Math.abs(b.vx)*0.6;}if(b.x>W-b.r){b.x=W-b.r;b.vx=-Math.abs(b.vx)*0.6;}if(b.y<b.r){b.y=b.r;b.vy=Math.abs(b.vy)*0.6;}}
+  // soft bubble-bubble contact
+  for(let i=0;i<bubbles.length;i++)for(let j=i+1;j<bubbles.length;j++){const a=bubbles[i],c=bubbles[j],dx=c.x-a.x,dy=c.y-a.y,d=Math.hypot(dx,dy),m=a.r+c.r;
+    if(d<m&&d>0.01){const o=(m-d)/2,nx=dx/d,ny=dy/d;a.x-=nx*o;a.y-=ny*o;c.x+=nx*o;c.y+=ny*o;const rv=(c.vx-a.vx)*nx+(c.vy-a.vy)*ny;if(rv<0){a.vx+=nx*rv*0.5;a.vy+=ny*rv*0.5;c.vx-=nx*rv*0.5;c.vy-=ny*rv*0.5;}a.wob=Math.max(a.wob,0.35);c.wob=Math.max(c.wob,0.35);}}
+  for(let i=bubbles.length-1;i>=0;i--){const b=bubbles[i];if(t-b.born>b.life||b.y>H+b.r*0.2)pop(b,b.y<H);}
+  for(let i=bits.length-1;i>=0;i--){const p=bits[i];p.t+=dt;if(p.t<0)continue;
+    if(p.kind==='candy'){const d=Math.pow(0.04,dt);p.vx*=d;p.vy=p.vy*d+MIN*(p.t>0.25?0.9:0.2)*dt;p.rot+=p.vr*dt;p.vr*=Math.pow(0.3,dt);}
+    else{const d=Math.pow(0.02,dt);p.vx*=d;p.vy=p.vy*d+MIN*0.6*dt;}
+    p.x+=p.vx*dt;p.y+=p.vy*dt;if(p.t>p.life)bits.splice(i,1);}
+  for(let i=rings.length-1;i>=0;i--){rings[i].t+=dt;if(rings[i].t>0.22)rings.splice(i,1);}}
+function sync3d(){const t=now();
+  for(const b of bubbles){const age=t-b.born,grow=Math.min(1,age/0.18),s=b.r/b.unit*(0.5+0.5*grow*(2-grow)),w=Math.sin(t*9+b.ph)*0.07*b.wob;
+    b.g.position.set(b.x,-b.y,0);b.g.scale.set(s*(1+w),s*(1-w),s);b.g.rotation.set(Math.sin(t*0.7+b.ph*2)*0.12,Math.sin(t*0.9+b.ph)*0.45,-(b.kind==='circle'?b.rot*0.2:b.rot+Math.sin(t*1.3+b.ph)*0.12));}
+  R3.render(scene,cam3);}
+function drawBubbles(x){const t=now();
+  // faces (eyes, nose, blush) ride on top of the light-only bubbles
+  for(const b of bubbles){if(!b.face)continue;const age=t-b.born,grow=Math.min(1,age/0.18),sc=b.r/b.unit*(0.5+0.5*grow*(2-grow)),w=Math.sin(t*9+b.ph)*0.07*b.wob,ry=Math.sin(t*0.9+b.ph)*0.45;
+    x.save();x.translate(b.x+Math.sin(ry)*sc*0.08,b.y);x.rotate(b.kind==='circle'?b.rot*0.2:b.rot+Math.sin(t*1.3+b.ph)*0.12);x.scale(sc*(1+w)*Math.cos(ry),sc*(1-w));x.globalAlpha=0.9;x.drawImage(b.face,-b.asp/2,-0.5,b.asp,1);x.restore();}
+  for(const r of rings){const k=r.t/0.22;x.save();
+    // soft flash where the film was, and the film edge snapping outward
+    const g=x.createRadialGradient(r.x,r.y,0,r.x,r.y,r.r*1.15);g.addColorStop(0,`rgba(255,255,255,${0.28*(1-k)})`);g.addColorStop(0.85,`rgba(255,255,255,${0.4*(1-k)})`);g.addColorStop(1,'rgba(255,255,255,0)');
+    x.fillStyle=g;x.beginPath();x.arc(r.x,r.y,r.r*1.15,0,6.283);x.fill();
+    x.globalAlpha=(1-k)*0.8;x.strokeStyle=`hsl(${r.h+k*120},90%,88%)`;x.lineWidth=Math.max(1,MIN*0.003)*(1-k);x.beginPath();x.arc(r.x,r.y,r.r*(1+k*0.25),0,6.283);x.stroke();x.restore();}
+  for(const p of bits){if(p.t<0)continue;const k=p.t/p.life;
+    if(p.kind==='drop'){x.globalAlpha=Math.max(0,1-k)*0.9;x.fillStyle='#fff';x.beginPath();x.arc(p.x,p.y,p.s,0,6.283);x.fill();continue;}
+    // spring-in scale (overshoot), gentle shrink at the end
+    const a=Math.min(1,p.t/0.16),pop=a<1?1-Math.pow(1-a,3)*Math.cos(a*7):1,end=k>0.7?1-(k-0.7)/0.3:1,sc=p.s*pop*(0.4+0.6*end)*2.4;
+    x.save();x.globalAlpha=Math.max(0,Math.min(1,end*1.4));x.translate(p.x,p.y);x.rotate(p.rot);
+    x.shadowColor='rgba(120,90,160,.25)';x.shadowBlur=p.s*0.6;x.shadowOffsetY=p.s*0.25;
+    x.drawImage(p.spr,-sc/2,-sc/2,sc,sc);x.restore();}
+  x.globalAlpha=1;}
+function heart(x,s){x.beginPath();x.moveTo(0,s*0.35);x.bezierCurveTo(-s*1.1,-s*0.35,-s*0.45,-s*1.05,0,-s*0.45);x.bezierCurveTo(s*0.45,-s*1.05,s*1.1,-s*0.35,0,s*0.35);x.fill();x.stroke();}
+function star(x,s){x.beginPath();for(let k=0;k<10;k++){const a=-Math.PI/2+k*Math.PI/5,r=k%2?s*0.42:s;x.lineTo(Math.cos(a)*r,Math.sin(a)*r);}x.closePath();x.fill();x.stroke();}
+
+// ---------- background ----------
+let bgC=null;
+function makeBg(){const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');const g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,'#8fb0df');g.addColorStop(0.6,'#b7cbea');g.addColorStop(1,'#dfe6f4');x.fillStyle=g;x.fillRect(0,0,W,H);
+  x.filter=`blur(${Math.round(MIN*0.012)}px)`;
+  for(let i=0;i<9;i++){const cx=rnd(-0.1,1.1)*W,cy=rnd(0.15,1)*H,s=MIN*rnd(.09,.2);
+    for(let k=0;k<14;k++){const a=rnd(0,6.28),d=rnd(0,1.6)*s;x.fillStyle=`rgba(255,255,255,${rnd(.45,.8)})`;x.beginPath();x.arc(cx+Math.cos(a)*d*1.6,cy+Math.sin(a)*d*0.45,s*rnd(.35,.7),0,6.283);x.fill();}
+    x.fillStyle='rgba(170,185,215,.25)';x.beginPath();x.ellipse(cx,cy+s*0.5,s*2,s*0.35,0,0,6.283);x.fill();}
+  x.filter='none';bgC=c;}
+function camRect(){const vw=vid.videoWidth||16,vh=vid.videoHeight||9,s=Math.max(W/vw,H/vh);return{s,ox:(W-vw*s)/2,oy:(H-vh*s)/2,vw,vh};}
+function drawBg(x){if(!bgC||bgC.width!==W||bgC.height!==H)makeBg();
+  if(camMode&&vid.videoWidth){const r=camRect();x.save();x.translate(W,0);x.scale(-1,1);x.filter='saturate(1.1) brightness(1.06) contrast(.95)';x.drawImage(vid,r.ox,r.oy,r.vw*r.s,r.vh*r.s);x.restore();
+    x.save();x.globalAlpha=0.22;x.drawImage(bgC,0,0);x.restore();}
+  else x.drawImage(bgC,0,0);}
+function toScreen(l){const r=camRect();return{x:r.ox+(1-l.x)*r.vw*r.s,y:r.oy+l.y*r.vh*r.s};}
+
+// ---------- One Euro ----------
+class OneEuro{constructor(mc=1.6,b=0.015,dc=1){this.mc=mc;this.b=b;this.dc=dc;this.x=null;this.dx=0;}
+  a(c,dt){const r=2*Math.PI*c*dt;return r/(r+1);}
+  f(v,dt){if(this.x==null){this.x=v;return v;}const d=(v-this.x)/dt;this.dx+=this.a(this.dc,dt)*(d-this.dx);const c=this.mc+this.b*Math.abs(this.dx);this.x+=this.a(c,dt)*(v-this.x);return this.x;}}
+
+// ---------- gestures ----------
+const FING=[[5,6,7,8],[9,10,11,12],[13,14,15,16],[17,18,19,20]];
+const sub=(a,b)=>[a.x-b.x,a.y-b.y,(a.z||0)-(b.z||0)],dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],len=a=>Math.hypot(...a);
+function scores(lm,wl){return FING.map(([m,p,d,t])=>{const a=sub(wl[p],wl[m]),b=sub(wl[t],wl[p]);const c=dot(a,b)/(len(a)*len(b)+1e-9);
+  const r=Math.hypot(lm[t].x-lm[0].x,lm[t].y-lm[0].y)/(Math.hypot(lm[p].x-lm[0].x,lm[p].y-lm[0].y)+1e-9);return 0.65*cl((c-0.1)/0.75)+0.35*cl((r-0.95)/0.4);});}
+function classify(h,lm){const[i,m,r,p]=h.sc,sc=Math.hypot(lm[9].x-lm[0].x,lm[9].y-lm[0].y)+1e-9,pinch=Math.hypot(lm[4].x-lm[8].x,lm[4].y-lm[8].y)/sc;
+  if(pinch<(h.g==='ok'?0.5:0.36)&&m>0.4&&(r>0.3||p>0.3))return'ok';
+  if(i>(h.g==='poke'?0.4:0.62)&&m<0.5&&r<0.6&&p<0.6)return'poke';
+  if(i>0.55&&m>0.55&&r<0.45&&p<0.45)return'v';
+  if(i>0.6&&m>0.6&&r>0.55&&p>0.45)return'palm';
+  return'none';}
+const need=(from,to)=>to==='poke'?2:to==='ok'?3:from==='ok'?4:4;
+const hands=[];let lastT=0;
+function onHands(res,tms){const dt=Math.max(1/120,Math.min(0.1,(tms-lastT)/1000||1/30));lastT=tms;const seen=[];
+  (res.landmarks||[]).forEach((lm,k)=>{const wl=(res.worldLandmarks||[])[k]||lm,palm=toScreen(lm[9]);
+    let h=null,bd=MIN*0.3;hands.forEach(c=>{if(seen.includes(c))return;const d=Math.hypot(c.palm.x-palm.x,c.palm.y-palm.y);if(d<bd){bd=d;h=c;}});
+    if(!h){h={g:'none',cand:'none',cn:0,sc:[0,0,0,0],f:{},palm,pv:{x:0,y:0},film:0,trail:0,vT:0};hands.push(h);}
+    seen.push(h);h.lost=0;const sm=(key,p)=>{const F=h.f[key]||(h.f[key]=[new OneEuro(),new OneEuro()]);return{x:F[0].f(p.x,dt),y:F[1].f(p.y,dt)};};
+    const pp=sm('palm',palm);h.pv={x:h.pv.x*0.5+(pp.x-h.palm.x)/dt*0.5,y:h.pv.y*0.5+(pp.y-h.palm.y)/dt*0.5};h.palm=pp;
+    const s=scores(lm,wl);h.sc=h.sc.map((v,j)=>v*0.45+s[j]*0.55);
+    const raw=classify(h,lm);if(raw===h.cand)h.cn++;else{h.cand=raw;h.cn=1;}const prev=h.g;if(raw!==h.g&&h.cn>=need(h.g,raw))h.g=raw;
+    const scale=Math.hypot(palm.x-toScreen(lm[0]).x,palm.y-toScreen(lm[0]).y);h.scale=scale;
+    // fingertip for poking
+    const tip=sm('tip',toScreen(lm[8]));h.prevTip=h.tip||tip;h.tip=tip;
+    // the OK ring: centre and size from thumb + index joints
+    const ids=[2,3,4,5,6,7,8].map(i=>toScreen(lm[i]));const rc={x:ids.reduce((a,p)=>a+p.x,0)/7,y:ids.reduce((a,p)=>a+p.y,0)/7};
+    const ring=sm('ring',rc);const rr=ids.reduce((a,p)=>a+Math.hypot(p.x-rc.x,p.y-rc.y),0)/7*0.85;h.ringR=h.ringR?h.ringR*0.7+rr*0.3:rr;
+    h.rv={x:(ring.x-(h.ring||ring).x)/dt,y:(ring.y-(h.ring||ring).y)/dt};h.ring=ring;
+    act(h,prev,dt);});
+  hands.forEach(h=>{if(!seen.includes(h))h.lost=(h.lost||0)+1;});for(let i=hands.length-1;i>=0;i--)if(hands[i].lost>8)hands.splice(i,1);}
+function act(h,prev,dt){const t=now();
+  if(h.g==='ok'){const sp=Math.hypot(h.rv.x,h.rv.y);
+    if(sp<MIN*0.35){h.film=Math.min(1,h.film+dt/0.7);}
+    else{if(h.film>0.6){const tx=$('txt').value.trim();addBubble(h.ring.x,h.ring.y,h.ringR*rnd(1.1,1.3),h.rv.x*0.35,h.rv.y*0.35,tx?'text:'+tx:pickShape(true));audio.blow(0.4);h.film=0;}
+      else{h.film=Math.max(0,h.film-dt*3);h.trail+=sp*dt;const step=h.ringR*0.9;while(h.trail>step){h.trail-=step;const a=rnd(0,6.28);addBubble(h.ring.x+Math.cos(a)*h.ringR*0.3,h.ring.y+Math.sin(a)*h.ringR*0.3,Math.max(MIN*0.035,h.ringR*rnd(.45,.85)),h.rv.x*0.25+rnd(-1,1)*MIN*0.05,h.rv.y*0.25+rnd(-1,1)*MIN*0.05);audio.blow(0.15);}}}}
+  else h.film=Math.max(0,h.film-dt*2);
+  if(h.g==='poke')pokeAt(h.prevTip,h.tip,MIN*0.012);
+  if(h.g==='palm')palmPush(h.palm.x,h.palm.y-h.scale*0.15,h.scale*0.95,h.pv);
+  if(h.g==='v'){if(prev!=='v')h.vT=t;if(h.vT&&t-h.vT>0.6&&!shooting){h.vT=0;shoot();}}else h.vT=0;}
+function pokeAt(a,b,rad){const dx=b.x-a.x,dy=b.y-a.y,L2=dx*dx+dy*dy||1;
+  for(let i=bubbles.length-1;i>=0;i--){const q=bubbles[i];const u=cl(((q.x-a.x)*dx+(q.y-a.y)*dy)/L2),px=a.x+dx*u,py=a.y+dy*u;if(now()>q.safe&&Math.hypot(q.x-px,q.y-py)<q.r+rad)pop(q);}}
+function palmPush(cx,cy,R,pv){for(const b of bubbles){const dx=b.x-cx,dy=b.y-cy,d=Math.hypot(dx,dy),m=R+b.r;if(d<m&&d>0.01){const nx=dx/d,ny=dy/d;b.x=cx+nx*m;b.y=cy+ny*m;
+  const rv=(b.vx-pv.x)*nx+(b.vy-pv.y)*ny;if(rv<0){b.vx-=1.6*rv*nx;b.vy-=1.6*rv*ny;}b.vy-=MIN*0.02;b.wob=Math.max(b.wob,0.6);if(Math.abs(rv)>MIN*0.2)audio.boing();}}}
+
+// ---------- pointer (always on): drag = wand, tap = poke ----------
+let ptr=null;
+cv.addEventListener('pointerdown',e=>{if(!running)return;cv.setPointerCapture(e.pointerId);const p={x:e.clientX*DPR,y:e.clientY*DPR};ptr={p,t:performance.now(),trail:0,moved:0};pokeAt(p,p,MIN*0.01);});
+cv.addEventListener('pointermove',e=>{if(!ptr)return;const p={x:e.clientX*DPR,y:e.clientY*DPR},t=performance.now(),dt=Math.max(0.004,(t-ptr.t)/1000),dx=p.x-ptr.p.x,dy=p.y-ptr.p.y,d=Math.hypot(dx,dy);
+  ptr.trail+=d;ptr.moved+=d;const step=MIN*0.05;while(ptr.trail>step){ptr.trail-=step;addBubble(p.x+rnd(-1,1)*MIN*0.01,p.y+rnd(-1,1)*MIN*0.01,MIN*rnd(.03,.07),dx/dt*0.25,dy/dt*0.25);audio.blow(0.12);}
+  ptr.p=p;ptr.t=t;});
+const up=()=>{ptr=null;};cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
+
+// ---------- buttons, photo ----------
+function blowBurst(){const x=W*rnd(.3,.7),y=H*0.85;for(let i=0;i<14;i++)addBubble(x+rnd(-1,1)*MIN*0.05,y,MIN*rnd(.02,.07),rnd(-1,1)*MIN*0.5,-MIN*rnd(.5,1.2));audio.blow(0.5);}
+$('bBlow').onclick=blowBurst;
+const ORDER=Object.keys(SHAPE_KO);$('bShape').onclick=()=>{shapeMode=ORDER[(ORDER.indexOf(shapeMode)+1)%ORDER.length];$('bShape').textContent='모양: '+SHAPE_KO[shapeMode];};
+function textBubble(){const t=$('txt').value.trim();if(!t)return toast('글자를 먼저 써 주세요');addBubble(W*rnd(.35,.65),H*0.8,MIN*0.11,rnd(-1,1)*MIN*0.1,-MIN*0.9,'text:'+t);audio.blow(0.5);}
+$('bTxt').onclick=textBubble;$('txt').addEventListener('keydown',e=>{if(e.key==='Enter')textBubble();e.stopPropagation();});
+$('bPop').onclick=()=>{[...bubbles].forEach((b,i)=>setTimeout(()=>pop(b),i*35));};
+let shooting=false;
+async function shoot(){if(shooting)return;shooting=true;const c=$('count');c.hidden=false;
+  for(const n of[3,2,1]){c.textContent=n;audio.tick();await new Promise(r=>setTimeout(r,800));}
+  c.hidden=true;$('flash').style.transition='none';$('flash').style.opacity=1;audio.shutter();
+  const o=document.createElement('canvas');o.width=W;o.height=H;const x=o.getContext('2d');drawBg(x);sync3d();x.globalCompositeOperation='screen';x.drawImage(glc,0,0);x.globalCompositeOperation='source-over';drawBubbles(x);
+  x.font=`${Math.round(MIN*0.05)}px Jua`;x.fillStyle='rgba(255,255,255,.9)';x.textAlign='right';x.fillText('방울방울',W-MIN*0.04,H-MIN*0.04);
+  o.toBlob(b=>{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='bangul-bangul.png';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000);});
+  requestAnimationFrame(()=>{$('flash').style.transition='opacity .6s';$('flash').style.opacity=0;});toast('사진을 저장했어요 📸');setTimeout(()=>shooting=false,1200);}
+$('bShot').onclick=shoot;
+let tt=0;function toast(m){const t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('show'),2400);}
+function setHint(){$('hint').textContent=camMode?'👌 고리 휘두르기 · ☝️ 톡 터뜨리기 · 🖐 받기 · ✌️ 사진':'끌면 방울이 나오고, 누르면 톡 터져요';}
+
+// ---------- sound (synthesised) ----------
+const audio={ac:null,last:{},
+  init(){try{this.ac=new AudioContext();const n=this.ac.createBuffer(1,this.ac.sampleRate,this.ac.sampleRate),d=n.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;this.nb=n;}catch(e){}},
+  ok(k,gap){const t=performance.now();if(this.last[k]&&t-this.last[k]<gap)return false;this.last[k]=t;return!!this.ac;},
+  tone(f0,f1,dur,vol,type='sine'){const ac=this.ac,o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime;o.type=type;o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(f1,t+dur);g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(0.0001,t+dur);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+dur);},
+  noise(dur,freq,vol){const ac=this.ac,s=ac.createBufferSource();s.buffer=this.nb;const f=ac.createBiquadFilter();f.type='bandpass';f.frequency.value=freq;const g=ac.createGain(),t=ac.currentTime;g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(0.0001,t+dur);s.connect(f).connect(g).connect(ac.destination);s.start(t);s.stop(t+dur);},
+  pop(sz){if(!this.ok('pop',25))return;const f=Math.max(380,1500-sz*6000)*rnd(.9,1.15);this.tone(f,f*0.45,0.09,0.25);this.noise(0.03,3000,0.12);},
+  blow(v){if(!this.ok('blow',90))return;this.noise(0.25,700,0.05+v*0.1);},
+  boing(){if(!this.ok('boing',140))return;this.tone(330,520,0.12,0.1,'triangle');},
+  tick(){if(this.ac)this.tone(880,880,0.08,0.15,'triangle');},shutter(){if(this.ac){this.noise(0.08,2500,0.3);this.tone(1200,600,0.1,0.1);}}};
+
+// ---------- camera + hand tracking ----------
+let landmarker=null,lastVT=-1;
+async function startCam(){const st=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:{ideal:1280},height:{ideal:720}},audio:false});
+  vid.srcObject=st;await vid.play();camMode=true;
+  const V='0.10.14',{FilesetResolver,HandLandmarker}=await import(`https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@${V}/vision_bundle.mjs`);
+  const fs=await FilesetResolver.forVisionTasks(`https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@${V}/wasm`);
+  const opt=d=>({baseOptions:{modelAssetPath:'https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task',delegate:d},runningMode:'VIDEO',numHands:2,minHandDetectionConfidence:0.6,minHandPresenceConfidence:0.6,minTrackingConfidence:0.5});
+  try{landmarker=await HandLandmarker.createFromOptions(fs,opt('GPU'));}catch(e){landmarker=await HandLandmarker.createFromOptions(fs,opt('CPU'));}}
+function detect(t){if(!landmarker||vid.readyState<2||vid.currentTime===lastVT)return;lastVT=vid.currentTime;try{onHands(landmarker.detectForVideo(vid,t),t);}catch(e){}}
+
+// ---------- render loop ----------
+let prevF=performance.now();
+function drawHands(x){const t=now();
+  for(const h of hands){if(h.lost)continue;x.save();
+    if(h.g==='ok'&&h.ring){const R=h.ringR;// the wand ring, with a soap film that fills while you hold still
+
+      x.strokeStyle='#ffb3c7';x.lineWidth=Math.max(3,R*0.12);x.beginPath();x.arc(h.ring.x,h.ring.y,R*1.05,0,6.283);x.stroke();
+      x.strokeStyle='rgba(255,255,255,.8)';x.lineWidth=Math.max(1,R*0.04);x.beginPath();x.arc(h.ring.x,h.ring.y,R*1.05,-2.4,-1.4);x.stroke();}
+    else if(h.g==='poke'&&h.tip){x.fillStyle='rgba(255,255,255,.9)';x.strokeStyle='#f0849f';x.lineWidth=2*DPR;x.beginPath();x.arc(h.tip.x,h.tip.y,MIN*0.012,0,6.283);x.fill();x.stroke();}
+    else if(h.g==='palm'){x.strokeStyle='rgba(255,255,255,.55)';x.lineWidth=3*DPR;x.setLineDash([6*DPR,8*DPR]);x.beginPath();x.arc(h.palm.x,h.palm.y-h.scale*0.15,h.scale*0.95,Math.PI*1.1,Math.PI*1.9);x.stroke();}
+    else if(h.g==='v'&&h.vT){const p=Math.min(1,(t-h.vT)/0.6);x.strokeStyle='#fff';x.lineWidth=5*DPR;x.lineCap='round';x.beginPath();x.arc(h.palm.x,h.palm.y-h.scale*1.3,MIN*0.035,-Math.PI/2,-Math.PI/2+p*6.283);x.stroke();}
+    x.restore();}}
+function syncFilms(){const t=now();for(const h of hands){if(!h.filmG){const K=SPR.circle[0];h.filmK={geo:K.geo,back:bubbleMat(K.aT,K.fT,K.hue,true),front:bubbleMat(K.aT,K.fT,K.hue,false)};h.filmG=makeGroup(h.filmK);h.filmG.userData.film=true;scene.add(h.filmG);}
+    const on=!h.lost&&h.g==='ok'&&h.ring&&h.film>0.02;h.filmG.visible=on;if(on){const s=h.ringR*1.02/0.44;h.filmK.front.opacity=h.filmK.back.opacity=Math.min(1,h.film*1.1);
+      h.filmG.position.set(h.ring.x,-h.ring.y,0);h.filmG.scale.set(s*(1+Math.sin(t*7)*0.03),s*(1-Math.sin(t*7)*0.03),s*0.6);h.filmG.rotation.y=Math.sin(t*2)*0.3;}}
+  scene.children.filter(c=>c.userData.film&&!hands.some(h=>h.filmG===c)).forEach(c=>scene.remove(c));}
+function frame(){const t=performance.now(),dt=Math.min(0.05,(t-prevF)/1000);prevF=t;
+  if(camMode&&!TEST)detect(t);stepBubbles(dt);
+  drawBg(ctx);fctx.clearRect(0,0,W,H);drawBubbles(fctx);drawHands(fctx);syncFilms();sync3d();
+  // keep a few bubbles around when idle, as an invitation
+  if(running&&bubbles.length<3&&Math.random()<dt*0.8)addBubble(rnd(.15,.85)*W,-MIN*0.05,MIN*rnd(.03,.07),rnd(-1,1)*MIN*0.05,MIN*0.05);
+  requestAnimationFrame(frame);}
+async function begin(useCam){$('start').hidden=true;running=true;audio.init();
+  if(useCam&&!TEST){try{toast('카메라 준비 중이에요…');await startCam();toast('👌 OK 고리를 만들어 휘둘러 보세요!');}catch(e){camMode=false;toast('카메라 없이 마우스로 놀 수 있어요');}}
+  if(TEST)camMode=true;setHint();blowBurst();}
+$('go').onclick=()=>begin(true);$('nocam').onclick=()=>begin(false);
+document.fonts.load('110px Jua').then(()=>document.fonts.ready).then(()=>{buildSprites();setHint();requestAnimationFrame(frame);});
+if(TEST)window.BB={setShape:k=>{shapeMode=k;},feed:(res,t)=>onHands(res,t),begin:()=>begin(true),bubbles,hands,addBubble,pop};
+</script>
+</body>
+</html>

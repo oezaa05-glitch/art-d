@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>작은 실험실</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jua&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#fff6ee;--ink:#3b2f3a;--mut:#8a7a86;--pink:#ff8fab;--sky:#a5d8ff}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(circle at 15% 10%,#ffe3ec 0,transparent 40%),radial-gradient(circle at 90% 80%,#d8efff 0,transparent 45%),var(--bg);color:var(--ink);font-family:'Jua',system-ui,sans-serif;padding:48px max(20px,env(safe-area-inset-left)) 40px}
+main{max-width:860px;margin:0 auto}
+h1{font-size:clamp(34px,6vw,56px);margin:0 0 6px;font-weight:400}
+p.lead{color:var(--mut);font-size:18px;margin:0 0 36px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:20px}
+a.card{display:block;text-decoration:none;color:inherit;background:#fff;border-radius:26px;padding:26px;box-shadow:0 10px 30px rgba(59,47,58,.08);transition:transform .25s cubic-bezier(.3,1.6,.5,1),box-shadow .25s}
+a.card:hover{transform:translateY(-6px) rotate(-1deg);box-shadow:0 18px 40px rgba(59,47,58,.14)}
+.art{height:150px;border-radius:18px;margin-bottom:18px;position:relative;overflow:hidden}
+.bub{background:linear-gradient(#bfe3ff,#eaf6ff)}
+.bub i{position:absolute;border-radius:50%;border:2px solid rgba(255,255,255,.9);background:radial-gradient(circle at 30% 30%,rgba(255,255,255,.9) 0 8%,rgba(255,182,213,.25) 30%,rgba(165,216,255,.25) 70%);animation:up 6s linear infinite}
+@keyframes up{from{transform:translateY(170px)}to{transform:translateY(-80px)}}
+.mt{background:#222;display:grid;place-items:center;color:#fff;font-family:'Anton','Jua',sans-serif;font-size:54px;letter-spacing:1px}
+.mt span{display:inline-block;animation:sq 1.4s cubic-bezier(.5,0,.3,1.5) infinite}
+.mt span:nth-child(2){animation-delay:.1s}.mt span:nth-child(3){animation-delay:.2s}.mt span:nth-child(4){animation-delay:.3s}
+@keyframes sq{0%,100%{transform:scale(1,1)}40%{transform:scale(1.25,.7) translateY(12px)}60%{transform:scale(.85,1.2) translateY(-10px)}}
+h2{margin:0 0 6px;font-size:24px;font-weight:400}.card p{margin:0;color:var(--mut);font-size:15px;line-height:1.5}
+.tag{display:inline-block;margin-top:14px;padding:5px 12px;border-radius:99px;background:#ffe3ec;color:#d6336c;font-size:13px}
+footer{margin-top:40px;color:var(--mut);font-size:13px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style></head>
+<body><main>
+<h1>작은 실험실 🫧</h1>
+<p class="lead">손으로 놀고, 글자를 움직여 보는 웹 실험들이에요.</p>
+<div class="grid">
+<a class="card" href="bubble/">
+ <div class="art bub"><i style="left:12%;width:46px;height:46px"></i><i style="left:42%;width:70px;height:70px;animation-delay:-2s"></i><i style="left:74%;width:38px;height:38px;animation-delay:-4s"></i><i style="left:60%;width:24px;height:24px;animation-delay:-1s"></i></div>
+ <h2>방울방울</h2><p>카메라에 손을 비추면 비눗방울을 불고 톡톡 터뜨릴 수 있어요.</p><span class="tag">📷 웹캠 사용 · PC 크롬 추천</span></a>
+<a class="card" href="motiontype/">
+ <div class="art mt"><div><span>T</span><span>Y</span><span>P</span><span>E</span></div></div>
+ <h2>Motion Type</h2><p>글자에 말랑·통통 튀는 모션을 입혀 보는 키네틱 타이포 도구예요.</p><span class="tag">✍️ 글자 모션</span></a>
+</div>
+<footer>카메라 영상은 내 브라우저 안에서만 쓰이고 어디에도 보내지 않아요.</footer>
+</main></body></html>
